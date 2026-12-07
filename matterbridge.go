@@ -15,3 +15,45 @@
  */
 
 package matterbridge
+
+import (
+	"context"
+	"errors"
+	"sync"
+	"time"
+
+	"github.com/cybergarage/go-ble/ble"
+	"github.com/cybergarage/go-mdns/mdns"
+)
+
+var checkBLEErr func() error = sync.OnceValue(checkBLE)
+
+func CheckBLE() error {
+	return checkBLEErr()
+}
+
+func checkBLE() error {
+	ctx, cancel := context.WithTimeout(context.Background(), 100*time.Millisecond)
+	defer cancel()
+	return ble.NewCentral().Scan(ctx)
+}
+
+var checkMDNSErr func() error = sync.OnceValue(checkMDNS)
+
+func CheckMDNS() error {
+	return checkMDNSErr()
+}
+
+func checkMDNS() error {
+	mdnsClient := mdns.NewClient()
+	err := mdnsClient.Start()
+	if err != nil {
+		return err
+	}
+	mdnsClient.Stop()
+	return err
+}
+
+func CheckTransports() error {
+	return errors.Join(CheckBLE(), checkMDNS())
+}

@@ -24,6 +24,9 @@ import (
 )
 
 func TestSession(t *testing.T) {
+	if err := matterbridge.CheckTransports(); err != nil {
+		t.Skip("no transport support; skipping tests", err)
+	}
 	store := t.TempDir()
 	session, err := matterbridge.NewSession(store)
 	require.NoError(t, err)

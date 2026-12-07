@@ -56,19 +56,7 @@ func NewSession(store string) (*Session, error) {
 }
 
 func (s *Session) Close() error {
-	commissioner, err := s.getCommissioner(false)
-	if err != nil {
-		return err
-	}
-	if commissioner == nil {
-		return nil
-	}
-	s.logger.Info("stopping matter bridge commissioner")
-	err = commissioner.Stop()
-	if err != nil {
-		return fmt.Errorf("failed to stop matter bridge commissioner (cause: %w)", err)
-	}
-	return nil
+	return s.stopCommissioner()
 }
 
 func (s *Session) Discover(ctx context.Context, opts ...matter.QueryOption) ([]matter.CommissionableDevice, error) {
@@ -78,7 +66,7 @@ func (s *Session) Discover(ctx context.Context, opts ...matter.QueryOption) ([]m
 	}
 	devices, err := commissioner.Discover(ctx, matter.NewQuery(opts...))
 	if err != nil {
-		return nil, fmt.Errorf("failed to scan mater devices (cause: %w)", err)
+		return nil, fmt.Errorf("failed to scan matter devices (cause: %w)", err)
 	}
 	return devices, nil
 }
@@ -111,4 +99,20 @@ func (s *Session) getCommissioner(create bool) (matter.Commissioner, error) {
 		matter.WithCommissionerStoreDir(filepath.Dir(s.mtimeFile)),
 	)
 	return s.mutex.commissioner, nil
+}
+
+func (s *Session) stopCommissioner() error {
+	s.mutex.Lock()
+	defer s.mutex.Unlock()
+
+	if s.mutex.commissioner == nil {
+		return nil
+	}
+	s.logger.Info("stopping matter bridge commissioner")
+	err := s.mutex.commissioner.Stop()
+	s.mutex.commissioner = nil
+	if err != nil {
+		return fmt.Errorf("failed to stop matter bridge commissioner (cause: %w)", err)
+	}
+	return nil
 }

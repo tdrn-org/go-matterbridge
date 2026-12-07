@@ -69,7 +69,7 @@ func (o *storeOption) GetStore() string {
 }
 
 type timeoutOption struct {
-	Timeout time.Duration `help:"Timout"`
+	Timeout time.Duration `help:"Timeout"`
 }
 
 func (o *timeoutOption) GetTimeout() time.Duration {

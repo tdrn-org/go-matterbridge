@@ -12,9 +12,9 @@ require (
 
 require (
 	github.com/alecthomas/kong v1.17.0
-	github.com/cybergarage/go-ble v0.9.3 // indirect
+	github.com/cybergarage/go-ble v0.9.3
 	github.com/cybergarage/go-logger v1.4.0 // indirect
-	github.com/cybergarage/go-mdns v1.0.1 // indirect
+	github.com/cybergarage/go-mdns v1.0.1
 	github.com/cybergarage/go-safecast v1.3.5 // indirect
 	github.com/go-ole/go-ole v1.2.6 // indirect
 	github.com/godbus/dbus/v5 v5.1.0 // indirect

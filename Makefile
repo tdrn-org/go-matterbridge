@@ -41,7 +41,7 @@ test:
 	go test -v -covermode=atomic -coverpkg=./... -coverprofile=coverage.out ./...
 
 .PHONY: check
-check: generate test lint
+check: tidy generate fmt test lint
 
 .PHONY: clean
 clean:
